@@ -11,7 +11,7 @@
       <form method="POST">
         <div class="mb-3">
           <label class="form-label">Email</label>
-          <input type="email" name="email" class="form-control" required placeholder="alex@events.local" />
+          <input type="email" name="email" class="form-control" required placeholder="Enter your email" />
         </div>
         <div class="mb-3">
           <label class="form-label">Password</label>
@@ -19,11 +19,6 @@
         </div>
         <button type="submit" class="btn btn-primary w-100">Login</button>
       </form>
-
-      <div class="bg-light rounded p-2 mt-3 small text-muted">
-        <div><strong>Demo Organizer:</strong> admin@events.local / admin123</div>
-        <div><strong>Demo Participant:</strong> alex@events.local / user123</div>
-      </div>
 
       <p class="text-center small mt-3 mb-0">
         Don't have an account? <a href="{{ url_for('register') }}">Sign up</a>
