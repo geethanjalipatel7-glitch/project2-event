@@ -664,9 +664,10 @@ def toggle_checkin(registration_id):
 
 
 # ---------------------------------------------------------------------------
-# Entry Point
+# Entry Point & DB Initialization (works with both Flask CLI & Gunicorn)
 # ---------------------------------------------------------------------------
+with app.app_context():
+    init_db()
+
 if __name__ == "__main__":
-    with app.app_context():
-        init_db()
     app.run(debug=True, host="127.0.0.1", port=5000)
