@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}My Tickets — EventFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">My Registered Tickets</h1>
+    <p class="text-muted mb-0">View your digital passes, check-in status, or cancel an upcoming registration.</p>
+  </div>
+  <a href="{{ url_for('index') }}" class="btn btn-outline-primary">Browse More Events</a>
+</div>
+
+{% if tickets %}
+  <div class="row g-3">
+    {% for t in tickets %}
+      <div class="col-md-6">
+        <div class="card p-3 h-100">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <span class="badge bg-light text-dark border mb-1">{{ t['category'] }}</span>
+              <h5 class="fw-bold mb-1">{{ t['title'] }}</h5>
+            </div>
+            {% if t['status'] == 'cancelled' %}
+              <span class="badge bg-danger">Cancelled</span>
+            {% elif t['checked_in'] %}
+              <span class="badge bg-success">Checked In</span>
+            {% else %}
+              <span class="badge bg-primary">Confirmed</span>
+            {% endif %}
+          </div>
+
+          <div class="small text-muted mb-3">
+            <div><strong>Date:</strong> {{ t['event_date'] }} at {{ t['event_time'] }}</div>
+            <div><strong>Location:</strong> {{ t['location'] }}</div>
+            <div><strong>Ticket Code:</strong> <span class="font-monospace fw-semibold text-dark">{{ t['ticket_code'] }}</span></div>
+          </div>
+
+          <div class="mt-auto d-flex gap-2">
+            <a href="{{ url_for('view_ticket', registration_id=t['id']) }}" class="btn btn-primary btn-sm">
+              Open Digital Ticket
+            </a>
+            {% if t['status'] == 'confirmed' and not t['checked_in'] %}
+              <form method="POST" action="{{ url_for('cancel_ticket', registration_id=t['id']) }}" onsubmit="return confirm('Cancel this registration?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card p-5 text-center">
+    <p class="text-muted mb-3">You haven't registered for any events yet.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary mx-auto">Explore Events</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Event' if event else 'Create Event' }} — EventFlow{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card p-4">
+      <h2 class="h4 fw-bold mb-3">{{ 'Edit Event' if event else 'Create New Event' }}</h2>
+
+      <form method="POST">
+        <div class="mb-3">
+          <label class="form-label">Event Title</label>
+          <input type="text" name="title" class="form-control" required value="{{ event['title'] if event else '' }}" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" rows="3" required>{{ event['description'] if event else '' }}</textarea>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Category</label>
+            <input
+              type="text"
+              name="category"
+              class="form-control"
+              required
+              placeholder="Technology, Design, Workshop..."
+              value="{{ event['category'] if event else 'Technology' }}"
+            />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Max Capacity</label>
+            <input
+              type="number"
+              name="capacity"
+              class="form-control"
+              min="1"
+              required
+              value="{{ event['capacity'] if event else 50 }}"
+            />
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Event Date</label>
+            <input type="date" name="event_date" class="form-control" required value="{{ event['event_date'] if event else '' }}" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Event Time</label>
+            <input
+              type="text"
+              name="event_time"
+              class="form-control"
+              required
+              placeholder="10:00 AM"
+              value="{{ event['event_time'] if event else '' }}"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Location / Venue</label>
+          <input
+            type="text"
+            name="location"
+            class="form-control"
+            required
+            placeholder="Main Auditorium or Zoom Link"
+            value="{{ event['location'] if event else '' }}"
+          />
+        </div>
+
+        {% if event %}
+          <div class="mb-3">
+            <label class="form-label">Registration Status</label>
+            <select name="status" class="form-select">
+              <option value="open" {% if event['status'] == 'open' %}selected{% endif %}>Open</option>
+              <option value="closed" {% if event['status'] == 'closed' %}selected{% endif %}>Closed</option>
+            </select>
+          </div>
+        {% endif %}
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary">{{ 'Save Changes' if event else 'Publish Event' }}</button>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

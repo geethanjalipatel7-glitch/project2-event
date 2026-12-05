@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Browse Events — EventFlow{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4 g-3">
+  <div class="col-md-7">
+    <h1 class="h3 fw-bold mb-1">Upcoming Events</h1>
+    <p class="text-muted mb-0">Discover workshops, summits, and meetups—reserve your spot and get an instant digital ticket.</p>
+  </div>
+  {% if current_user and current_user['role'] == 'organizer' %}
+    <div class="col-md-5 text-md-end">
+      <a href="{{ url_for('create_event') }}" class="btn btn-primary">+ Create Event</a>
+    </div>
+  {% endif %}
+</div>
+
+<form method="GET" action="{{ url_for('index') }}" class="card p-3 mb-4">
+  <div class="row g-2">
+    <div class="col-md-6">
+      <input
+        type="text"
+        name="q"
+        class="form-control"
+        placeholder="Search by title, description, or location..."
+        value="{{ search_query }}"
+      />
+    </div>
+    <div class="col-md-4">
+      <select name="category" class="form-select">
+        <option value="All" {% if selected_category == 'All' %}selected{% endif %}>All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button type="submit" class="btn btn-dark">Filter</button>
+    </div>
+  </div>
+</form>
+
+{% if events %}
+  <div class="row g-4">
+    {% for event in events %}
+      {% set seats_left = event['capacity'] - event['registered_count'] %}
+      {% set existing_reg = user_registrations.get(event['id']) %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <span class="badge bg-primary-subtle text-primary">{{ event['category'] }}</span>
+              {% if event['status'] != 'open' %}
+                <span class="badge bg-secondary">Closed</span>
+              {% elif seats_left <= 0 %}
+                <span class="badge bg-danger">Full</span>
+              {% else %}
+                <span class="badge bg-success-subtle text-success">{{ seats_left }} seats left</span>
+              {% endif %}
+            </div>
+
+            <h5 class="card-title fw-bold">{{ event['title'] }}</h5>
+            <p class="card-text text-muted small flex-grow-1">{{ event['description'] }}</p>
+
+            <div class="small text-secondary border-top pt-2 mt-2">
+              <div><strong>Date:</strong> {{ event['event_date'] }} at {{ event['event_time'] }}</div>
+              <div><strong>Venue:</strong> {{ event['location'] }}</div>
+              <div><strong>Capacity:</strong> {{ event['registered_count'] }} / {{ event['capacity'] }} registered</div>
+            </div>
+
+            <div class="mt-3 pt-2">
+              {% if existing_reg %}
+                <a href="{{ url_for('view_ticket', registration_id=existing_reg['id']) }}" class="btn btn-success w-100">
+                  View Ticket ({{ existing_reg['ticket_code'] }})
+                </a>
+              {% elif event['status'] != 'open' or seats_left <= 0 %}
+                <button class="btn btn-secondary w-100" disabled>Registration Unavailable</button>
+              {% elif current_user %}
+                <form method="POST" action="{{ url_for('book_event', event_id=event['id']) }}">
+                  <button type="submit" class="btn btn-primary w-100">Register Now</button>
+                </form>
+              {% else %}
+                <a href="{{ url_for('login', next=url_for('index')) }}" class="btn btn-outline-primary w-100">
+                  Login to Register
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card p-5 text-center text-muted">
+    <p class="mb-2">No events matched your search or filter.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm mx-auto">Reset Filters</a>
+  </div>
+{% endif %}
+{% endblock %}
